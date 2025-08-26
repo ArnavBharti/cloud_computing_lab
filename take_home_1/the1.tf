@@ -7,6 +7,11 @@ terraform {
   }
 }
 
+provider "aws" {
+  profile = "arnavbharti"
+  region  = var.aws_region
+}
+
 variable "aws_region" {
   type    = string
   default = "ap-south-1"
@@ -24,7 +29,7 @@ variable "bits_id" {
 
 variable "ami" {
   type    = string
-  default = "ami-0c4a668b99e68bbde"
+  default = "ami-07f07a6e1060cd2a8"
 }
 
 variable "instance_type" {
@@ -33,17 +38,13 @@ variable "instance_type" {
 }
 
 variable "db_password" {
-  type    = string
-  default = "9IhV48yJ:4T_"
+  type      = string
+  default   = "9IhV48yJ:4T_"
+  sensitive = true
 }
 
 data "aws_availability_zones" "az" {
   state = "available"
-}
-
-provider "aws" {
-  profile = "arnavbharti"
-  region  = var.aws_region
 }
 
 resource "aws_vpc" "main" {
@@ -68,7 +69,15 @@ resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
 }
 
-resource "aws_route_table" "main" {
+resource "aws_eip" "nat" {}
+
+resource "aws_nat_gateway" "main" {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.public.id
+  depends_on    = [aws_internet_gateway.main]
+}
+
+resource "aws_route_table" "public" {
   vpc_id = aws_vpc.main.id
   route {
     cidr_block = "0.0.0.0/0"
@@ -78,7 +87,20 @@ resource "aws_route_table" "main" {
 
 resource "aws_route_table_association" "public" {
   subnet_id      = aws_subnet.public.id
-  route_table_id = aws_route_table.main.id
+  route_table_id = aws_route_table.public.id
+}
+
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.main.id
+  }
+}
+
+resource "aws_route_table_association" "private" {
+  subnet_id      = aws_subnet.private.id
+  route_table_id = aws_route_table.private.id
 }
 
 resource "aws_security_group" "sg_web" {
@@ -89,6 +111,13 @@ resource "aws_security_group" "sg_web" {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
@@ -103,6 +132,13 @@ resource "aws_security_group" "sg_db" {
     protocol        = "tcp"
     security_groups = [aws_security_group.sg_web.id]
   }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
 }
 
 resource "aws_instance" "web" {
@@ -113,27 +149,32 @@ resource "aws_instance" "web" {
 
   user_data = <<-EOF
               #!/bin/bash
-              yum update -y
-              amazon-linux-extras install -y nginx1
+              echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4
+              apt-get update -y
+              apt-get install -y nginx
               systemctl start nginx
               systemctl enable nginx
-              echo "<p>BITS ID: ${var.bits_id}</p><p>DB Private IP: ${aws_instance.db.private_ip}</p>" > /usr/share/nginx/html/index.html
+              echo "<p>BITS ID: ${var.bits_id}</p><p>DB Private IP: ${aws_instance.db.private_ip}</p>" > /var/www/html/index.html
               EOF
+
+  depends_on = [aws_instance.db]
 }
 
 resource "aws_instance" "db" {
   ami                    = var.ami
   instance_type          = var.instance_type
   subnet_id              = aws_subnet.private.id
-  vpc_security_group_ids = [aws_security_group.db_sg.id]
+  vpc_security_group_ids = [aws_security_group.sg_db.id]
 
   user_data = <<-EOF
               #!/bin/bash
-              yum update -y
-              yum install -y mysql-server
+              echo 'Acquire::ForceIPv4 "true";' > /etc/apt/apt.conf.d/99force-ipv4
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update -y
+              apt-get install -y mysql-server
               systemctl start mysqld
               systemctl enable mysqld
-              mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '${var.db_password}';"
+              mysql -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '${var.db_password}';"
               EOF
 }
 
