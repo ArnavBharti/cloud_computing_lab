@@ -1,0 +1,10 @@
+# Terraform Core Files
+**/.terraform/
+**/.terraform.lock.hcl
+
+# Terraform State Files
+**/*.tfstate
+**/*.tfstate.*
+
+# Terraform Plan Files
+**/plan.out
