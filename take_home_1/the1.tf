@@ -13,23 +13,27 @@ provider "aws" {
 }
 
 variable "aws_region" {
-  type    = string
-  default = "ap-south-1"
+  type        = string
+  default     = "ap-south-1"
+  description = "The region used for AWS services."
 }
 
 variable "bits_id_last_digit" {
-  type    = string
-  default = "5"
+  type        = string
+  default     = "5"
+  description = "Second octet of CIDR block."
 }
 
 variable "bits_id" {
-  type    = string
-  default = "2022B1A71585P"
+  type        = string
+  default     = "2022B1A71585P"
+  description = "BITS ID that has to be displayed on homepage."
 }
 
 variable "ami" {
-  type    = string
-  default = "ami-07f07a6e1060cd2a8"
+  type        = string
+  default     = "ami-02d26659fd82cf299"
+  description = "Ubuntu Server 24.04 LTS (HVM)"
 }
 
 variable "instance_type" {
@@ -38,9 +42,10 @@ variable "instance_type" {
 }
 
 variable "db_password" {
-  type      = string
-  default   = "9IhV48yJ:4T_"
-  sensitive = true
+  type        = string
+  default     = "9IhV48yJ:4T_"
+  sensitive   = true
+  description = "Root password of MySQL."
 }
 
 data "aws_availability_zones" "az" {
