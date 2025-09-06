@@ -8,3 +8,12 @@
 
 # Terraform Plan Files
 **/plan.out
+
+**/*.pem
+**/*.class
+**/*.jar
+
+mykeypair
+mykeypair.pub
+
+**/*.zip
