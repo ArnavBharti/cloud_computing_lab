@@ -1,4 +1,3 @@
-// payment-service/server.js
 import express from "express";
 
 const app = express();
@@ -6,7 +5,6 @@ const PORT = 5002;
 
 app.use(express.json());
 
-// Process payment with 30% failure rate
 app.post("/process-payment", (req, res) => {
   const { amount } = req.body;
 
@@ -14,7 +12,6 @@ app.post("/process-payment", (req, res) => {
     return res.status(400).json({ error: "Amount is required" });
   }
 
-  // 30% chance of failure
   const shouldFail = Math.random() < 0.3;
 
   console.log(

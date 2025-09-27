@@ -1,4 +1,3 @@
-// api-gateway/server.js
 import express from "express";
 import axios from "axios";
 

@@ -1,4 +1,3 @@
-// order-service/server.js
 import express from "express";
 import axios from "axios";
 import CircuitBreaker from "opossum";
@@ -8,7 +7,6 @@ const PORT = 5001;
 
 app.use(express.json());
 
-// Circuit breaker configuration
 const options = {
   timeout: 5000,
   errorThresholdPercentage: 60,
@@ -18,7 +16,6 @@ const options = {
   volumeThreshold: 5,
 };
 
-// Function to call payment service
 const callPaymentService = async (amount) => {
   const response = await axios.post("http://payment:5002/process-payment", {
     amount: amount,
@@ -26,20 +23,17 @@ const callPaymentService = async (amount) => {
   return response.data;
 };
 
-// Create circuit breaker
 const breaker = new CircuitBreaker(callPaymentService, options);
 
 breaker.on("open", () => console.log("Circuit breaker OPEN"));
 breaker.on("halfOpen", () => console.log("Circuit breaker HALF-OPEN"));
 breaker.on("close", () => console.log("Circuit breaker CLOSED"));
 
-// Fallback function when circuit is open
 breaker.fallback(() => ({
   success: false,
   message: "Payment Service temporarily unavailable",
 }));
 
-// Create order endpoint
 app.post("/create-order", async (req, res) => {
   try {
     const { bookId, quantity } = req.body;
@@ -50,7 +44,6 @@ app.post("/create-order", async (req, res) => {
         .json({ error: "bookId and quantity are required" });
     }
 
-    // Get book details from catalog service
     const catalogResponse = await axios.get(
       `http://catalog:5000/books/${bookId}`,
     );
@@ -58,7 +51,6 @@ app.post("/create-order", async (req, res) => {
 
     const totalCost = book.price * quantity;
 
-    // Process payment using circuit breaker
     const paymentResult = await breaker.fire(totalCost);
 
     if (paymentResult.success) {
@@ -84,7 +76,6 @@ app.post("/create-order", async (req, res) => {
   }
 });
 
-// Health check endpoint
 app.get("/health", (req, res) => {
   res.json({
     status: "healthy",

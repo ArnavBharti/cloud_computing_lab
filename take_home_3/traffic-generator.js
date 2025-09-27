@@ -1,4 +1,3 @@
-// traffic-generator.js
 import axios from "axios";
 
 const GATEWAY_URL = "http://localhost:3000";
