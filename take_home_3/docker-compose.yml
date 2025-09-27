@@ -1,8 +1,6 @@
-# docker-compose.yml
 version: "3.8"
 
 services:
-  # API Gateway
   gateway:
     build: ./api-gateway
     ports:
@@ -16,7 +14,6 @@ services:
     networks:
       - bookstore-network
 
-  # Catalog Service
   catalog:
     build: ./catalog-service
     ports:
@@ -26,7 +23,6 @@ services:
     networks:
       - bookstore-network
 
-  # Order Service
   order:
     build: ./order-service
     ports:
@@ -39,7 +35,6 @@ services:
     networks:
       - bookstore-network
 
-  # Payment Service
   payment:
     build: ./payment-service
     ports:

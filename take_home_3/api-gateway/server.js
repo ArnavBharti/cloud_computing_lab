@@ -6,7 +6,6 @@ const PORT = 3000;
 
 app.use(express.json());
 
-// Catalog service routes
 app.get("/api/catalog/books", async (req, res) => {
   try {
     const response = await axios.get("http://catalog:5000/books");
@@ -31,7 +30,6 @@ app.get("/api/catalog/books/:id", async (req, res) => {
   }
 });
 
-// Order service routes
 app.post("/api/orders/create-order", async (req, res) => {
   try {
     const response = await axios.post(
