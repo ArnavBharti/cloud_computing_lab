@@ -1,0 +1,54 @@
+# docker-compose.yml
+version: "3.8"
+
+services:
+  # API Gateway
+  gateway:
+    build: ./api-gateway
+    ports:
+      - "3000:3000"
+    depends_on:
+      - catalog
+      - order
+      - payment
+    environment:
+      - NODE_ENV=production
+    networks:
+      - bookstore-network
+
+  # Catalog Service
+  catalog:
+    build: ./catalog-service
+    ports:
+      - "8080:5000"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - bookstore-network
+
+  # Order Service
+  order:
+    build: ./order-service
+    ports:
+      - "8081:5001"
+    depends_on:
+      - catalog
+      - payment
+    environment:
+      - NODE_ENV=production
+    networks:
+      - bookstore-network
+
+  # Payment Service
+  payment:
+    build: ./payment-service
+    ports:
+      - "8082:5002"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - bookstore-network
+
+networks:
+  bookstore-network:
+    driver: bridge
