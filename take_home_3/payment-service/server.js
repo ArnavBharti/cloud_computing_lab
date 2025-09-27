@@ -1,5 +1,6 @@
 // payment-service/server.js
 import express from "express";
+
 const app = express();
 const PORT = 5002;
 
@@ -14,11 +15,10 @@ app.post("/process-payment", (req, res) => {
   }
 
   // 30% chance of failure
-  const failureRate = 0.3;
-  const shouldFail = Math.random() < failureRate;
+  const shouldFail = Math.random() < 0.3;
 
   console.log(
-    `Payment Service: Processing payment for $${amount} - ${shouldFail ? "FAILING" : "SUCCESS"}`,
+    `Payment Service: Processing $${amount} - ${shouldFail ? "FAILING" : "SUCCESS"}`,
   );
 
   if (shouldFail) {
@@ -31,14 +31,8 @@ app.post("/process-payment", (req, res) => {
   res.json({
     success: true,
     message: "Payment processed successfully",
-    amount: amount,
     transactionId: Math.floor(Math.random() * 1000000),
   });
-});
-
-// Health check endpoint
-app.get("/health", (req, res) => {
-  res.json({ status: "healthy" });
 });
 
 app.listen(PORT, "0.0.0.0", () => {

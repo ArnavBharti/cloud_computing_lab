@@ -1,5 +1,6 @@
 // catalog-service/server.js
 import express from "express";
+
 const app = express();
 const PORT = 5000;
 
@@ -16,7 +17,6 @@ const books = [
 
 // Get all books
 app.get("/books", (req, res) => {
-  console.log("Catalog Service: Fetching books");
   res.json(books);
 });
 
@@ -29,7 +29,6 @@ app.get("/books/:id", (req, res) => {
     return res.status(404).json({ error: "Book not found" });
   }
 
-  console.log(`Catalog Service: Fetching book ${bookId}`);
   res.json(book);
 });
 
